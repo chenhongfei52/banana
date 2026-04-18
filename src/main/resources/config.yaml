@@ -1,0 +1,41 @@
+# LogAgent 配置文件
+# 路径支持 glob 模式，如 /var/log/*.log
+
+agent:
+  name: "log-agent"
+
+# Source 配置 - FileSource tail 模式
+source:
+  type: "file"
+  name: "file-source"
+  path: "/var/log/app/*.log"        # glob 模式匹配文件
+  dbPath: "./log-agent.db"          # SQLite 进度数据库路径
+  updateInterval: 10                 # 每N个batch更新一次进度
+
+# Channel 配置 - MemoryChannel
+channel:
+  type: "memory"
+  name: "memory-channel"
+  capacity: 10000                  # 通道容量
+
+# Sink 配置 - Kafka
+sink:
+  name: "kafka-sink"
+  kafka:
+    bootstrapServers: "localhost:9092"
+    topic: "log-agent-topic"
+    batchSize: 100                 # 批次大小
+    lingerMs: 5                    # 等待更多消息时间（毫秒）
+    acks: "1"                      # Kafka ack 级别
+    maxRequestSize: 1048576         # 最大请求大小
+    rateLimit: 10000                # 发送速率限制（QPS）
+    # JSON 字段名（可自定义）
+    jsonFieldFilePath: "filePath"
+    jsonFieldLineNumber: "lineNumber"
+    jsonFieldTimestamp: "timestamp"
+    jsonFieldMessage: "message"
+
+# Tracker 配置（进度持久化）
+tracker:
+  dbPath: "./log-agent.db"
+  updateInterval: 10

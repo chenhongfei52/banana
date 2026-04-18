@@ -1,0 +1,30 @@
+[Unit]
+Description=LogAgent - High Performance Log Collection Agent
+After=network.target kafka.target
+
+[Service]
+Type=simple
+User=logagent
+Group=logagent
+WorkingDirectory=/opt/log-agent
+ExecStart=/opt/log-agent/deploy/start.sh /opt/log-agent/src/main/resources/config.yaml
+ExecStop=/opt/log-agent/deploy/stop.sh
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/log-agent/logs/stdout.log
+StandardError=append:/opt/log-agent/logs/stderr.log
+
+# 安全设置
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/log-agent/logs /opt/log-agent
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=4096
+
+[Install]
+WantedBy=multi-user.target
